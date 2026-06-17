@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obelisco Climber — ¡Llega a la cima!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --celeste:  #74ACDF;
+      --white:    #FFFFFF;
+      --gold:     #F6B40E;
+      --black:    #0D0D0D;
+      --red:      #C8102E;
+      --dark:     #0A0A14;
+      --mid:      #13132B;
+      --text-dim: #8888AA;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: linear-gradient(to bottom, rgba(10,10,20,.95) 0%, transparent 100%);
+      backdrop-filter: blur(4px);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: .08em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: .85rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: rgba(255,255,255,.65);
+      text-decoration: none; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── HERO ─────────────────────────────────────────────────────── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden;
+      padding: 8rem 2rem 4rem;
+    }
+
+    /* Animated sky gradient */
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 50% 80%, #1a2a6c 0%, #0D0D20 55%, #0A0A14 100%);
+    }
+
+    /* Stars */
+    .stars {
+      position: absolute; inset: 0; z-index: 1;
+      background-image:
+        radial-gradient(1px 1px at 12% 15%, rgba(255,255,255,.9) 0%, transparent 0%),
+        radial-gradient(1px 1px at 85% 8%, rgba(255,255,255,.7) 0%, transparent 0%),
+        radial-gradient(1.5px 1.5px at 35% 5%, rgba(246,180,14,.9) 0%, transparent 0%),
+        radial-gradient(1px 1px at 70% 22%, rgba(255,255,255,.8) 0%, transparent 0%),
+        radial-gradient(1px 1px at 55% 12%, rgba(255,255,255,.6) 0%, transparent 0%),
+        radial-gradient(1px 1px at 22% 28%, rgba(255,255,255,.5) 0%, transparent 0%),
+        radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,.7) 0%, transparent 0%),
+        radial-gradient(2px 2px at 48% 3%, rgba(255,255,255,1) 0%, transparent 0%),
+        radial-gradient(1px 1px at 6%  40%, rgba(255,255,255,.4) 0%, transparent 0%),
+        radial-gradient(1px 1px at 78% 45%, rgba(255,255,255,.6) 0%, transparent 0%);
+    }
+
+    /* Ticker tape confetti */
+    .confetti-wrap {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+    }
+    .confetti-strip {
+      position: absolute; top: -10%; width: 4px; border-radius: 2px;
+      animation: fall linear infinite;
+      opacity: .7;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: .8; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Obelisco SVG pixel art */
+    .obelisco-wrap {
+      position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      z-index: 3; width: min(340px, 55vw);
+    }
+
+    /* Crowd halo glow at the base */
+    .crowd-glow {
+      position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 200px; z-index: 2;
+      background: radial-gradient(ellipse at 50% 100%,
+        rgba(116,172,223,.35) 0%,
+        rgba(246,180,14,.12) 40%,
+        transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+      max-width: 720px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(246,180,14,.12); border: 1px solid rgba(246,180,14,.35);
+      border-radius: 999px; padding: .35rem 1rem;
+      font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .hero-eyebrow .flag { font-size: 1rem; }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 14vw, 9rem);
+      line-height: .9; letter-spacing: .04em;
+      background: linear-gradient(160deg, #fff 30%, var(--celeste) 70%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(.95rem, 2.5vw, 1.2rem);
+      color: rgba(255,255,255,.72);
+      max-width: 520px; line-height: 1.65;
+    }
+
+    .cta-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: .5rem; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--gold); color: var(--black);
+      font-weight: 900; font-size: .95rem; letter-spacing: .06em; text-transform: uppercase;
+      padding: .85rem 2.2rem; border-radius: 6px; text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 0 0 rgba(246,180,14,0);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(246,180,14,.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: transparent; color: var(--white);
+      font-weight: 700; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase;
+      padding: .85rem 2.2rem; border-radius: 6px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,.25);
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.05); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.35); animation: bob 2s ease-in-out infinite;
+    }
+    .scroll-hint svg { opacity: .45; }
+    @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+    /* ── SECTION GENERIC ─────────────────────────────────────────── */
+    section { padding: 6rem 2rem; }
+    .section-inner { max-width: 1080px; margin: 0 auto; }
+
+    .section-label {
+      display: inline-block;
+      font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--celeste); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      letter-spacing: .04em; line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+    .section-desc {
+      font-size: 1rem; color: rgba(255,255,255,.6); max-width: 540px; line-height: 1.7;
+    }
+
+    /* ── PREMISE ─────────────────────────────────────────────────── */
+    #premise { background: var(--mid); }
+    .premise-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      margin-top: 3rem;
+    }
+    .premise-text p {
+      font-size: 1.05rem; color: rgba(255,255,255,.72); line-height: 1.8; margin-bottom: 1rem;
+    }
+    .promise-quote {
+      margin: 1.5rem 0;
+      padding: 1.2rem 1.5rem;
+      border-left: 4px solid var(--gold);
+      background: rgba(246,180,14,.07);
+      border-radius: 0 8px 8px 0;
+      font-style: italic; font-size: 1.15rem;
+      color: var(--white);
+    }
+    .promise-quote cite {
+      display: block; margin-top: .5rem;
+      font-style: normal; font-size: .8rem;
+      color: var(--gold); letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    /* Phone mockup */
+    .phone-mockup {
+      position: relative; display: flex; justify-content: center;
+    }
+    .phone-frame {
+      width: 240px; height: 480px; border-radius: 36px;
+      background: #111122;
+      border: 2.5px solid rgba(116,172,223,.35);
+      box-shadow:
+        0 0 0 6px rgba(116,172,223,.06),
+        0 32px 80px rgba(0,0,0,.6),
+        inset 0 0 40px rgba(116,172,223,.04);
+      position: relative; overflow: hidden;
+    }
+    .phone-screen {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      padding: 1rem .5rem;
+    }
+    .phone-ui-top {
+      width: 100%; display: flex; justify-content: space-between;
+      padding: .4rem .8rem;
+      font-size: .65rem; font-weight: 700; letter-spacing: .08em;
+      color: rgba(255,255,255,.5);
+    }
+    .phone-ui-top .val { color: var(--gold); font-size: .85rem; font-family: 'Bebas Neue', sans-serif; }
+    .phone-obelisco {
+      flex: 1; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: .5rem;
+    }
+
+    /* Animated climber on phone */
+    .phone-climber {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      animation: climb-phone 3s ease-in-out infinite alternate;
+      font-size: 1.4rem;
+      filter: drop-shadow(0 0 8px rgba(246,180,14,.7));
+    }
+    @keyframes climb-phone {
+      0%   { bottom: 30px; }
+      100% { bottom: 180px; }
+    }
+
+    /* Obstacle on phone */
+    .phone-pigeon {
+      position: absolute; right: 30px;
+      animation: fly 2.8s linear infinite;
+      font-size: 1.1rem;
+    }
+    @keyframes fly {
+      0%   { bottom: 90px;  right: -20px; }
+      100% { bottom: 130px; right: 260px; }
+    }
+
+    .phone-drone {
+      position: absolute;
+      animation: drone 3.5s linear infinite 1.2s;
+      font-size: .9rem;
+    }
+    @keyframes drone {
+      0%   { bottom: 220px; left: 260px; }
+      100% { bottom: 210px; left: -20px; }
+    }
+
+    .phone-height-badge {
+      position: absolute; top: 55px; right: 8px;
+      background: rgba(0,0,0,.55); border: 1px solid rgba(116,172,223,.3);
+      border-radius: 8px; padding: .4rem .6rem; text-align: center;
+    }
+    .phone-height-badge .lbl { font-size: .5rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); }
+    .phone-height-badge .num {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
+      color: var(--celeste);
+      animation: count-up 3s ease-in-out infinite alternate;
+    }
+    @keyframes count-up { 0%{content:"0"} }
+
+    /* ── CONTROLS ─────────────────────────────────────────────────── */
+    #controls { background: var(--dark); }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .control-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 2rem 1.8rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .control-card:hover { border-color: rgba(116,172,223,.35); transform: translateY(-3px); }
+    .control-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; margin-bottom: 1.2rem;
+    }
+    .control-icon.tap  { background: rgba(116,172,223,.12); }
+    .control-icon.swipe { background: rgba(246,180,14,.12); }
+    .control-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; letter-spacing: .06em;
+      margin-bottom: .6rem; color: var(--white);
+    }
+    .control-card p { font-size: .9rem; color: rgba(255,255,255,.58); line-height: 1.65; }
+
+    /* ── OBSTACLES ────────────────────────────────────────────────── */
+    #obstacles { background: var(--mid); }
+    .obstacles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .obstacle-card {
+      border-radius: 16px; padding: 1.8rem 1.6rem;
+      background: linear-gradient(135deg, rgba(200,16,46,.08), rgba(10,10,20,.5));
+      border: 1px solid rgba(200,16,46,.18);
+      transition: border-color .2s, transform .2s;
+    }
+    .obstacle-card:hover { border-color: rgba(200,16,46,.5); transform: translateY(-3px); }
+    .obstacle-emoji { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+    .obstacle-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem; letter-spacing: .05em; margin-bottom: .5rem; color: var(--white);
+    }
+    .obstacle-card p { font-size: .875rem; color: rgba(255,255,255,.55); line-height: 1.6; }
+    .danger-badge {
+      display: inline-block; margin-top: .8rem;
+      font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      padding: .25rem .7rem; border-radius: 999px;
+      background: rgba(200,16,46,.2); color: #ff6b6b;
+    }
+
+    /* ── POWERUPS ─────────────────────────────────────────────────── */
+    #powerups { background: var(--dark); }
+    .powerups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .powerup-card {
+      border-radius: 16px; padding: 2rem 1.8rem;
+      border: 1px solid rgba(246,180,14,.15);
+      background: linear-gradient(135deg, rgba(246,180,14,.06), rgba(10,10,20,.6));
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .powerup-card:hover {
+      border-color: rgba(246,180,14,.5);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(246,180,14,.12);
+    }
+    .powerup-emoji { font-size: 2.8rem; margin-bottom: 1rem; display: block; }
+    .powerup-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; letter-spacing: .05em; margin-bottom: .4rem; color: var(--gold);
+    }
+    .powerup-effect {
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--celeste); margin-bottom: .6rem;
+    }
+    .powerup-card p { font-size: .875rem; color: rgba(255,255,255,.58); line-height: 1.65; }
+
+    /* ── GAME OVER ────────────────────────────────────────────────── */
+    #gameover { background: var(--mid); text-align: center; }
+    .gameover-box {
+      max-width: 480px; margin: 3rem auto 0;
+      background: rgba(10,10,20,.8);
+      border: 1px solid rgba(200,16,46,.3);
+      border-radius: 20px; padding: 2.5rem;
+      box-shadow: 0 0 60px rgba(200,16,46,.1), inset 0 0 40px rgba(0,0,0,.3);
+    }
+    .gameover-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem; letter-spacing: .08em;
+      background: linear-gradient(135deg, var(--red), #ff6b6b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .gameover-height {
+      margin: 1rem 0 .5rem;
+      font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .gameover-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4.5rem; color: var(--celeste); line-height: 1;
+    }
+    .gameover-phrases {
+      display: flex; flex-direction: column; gap: .6rem; margin: 1.5rem 0;
+    }
+    .phrase {
+      padding: .7rem 1rem; border-radius: 8px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+      font-style: italic; font-size: .9rem; color: rgba(255,255,255,.65);
+    }
+    .gameover-btns { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .go-btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .7rem 1.4rem; border-radius: 8px; font-size: .85rem; font-weight: 700;
+      letter-spacing: .05em; text-transform: uppercase; text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .go-btn.restart { background: var(--gold); color: var(--black); }
+    .go-btn.share   { background: rgba(255,255,255,.08); color: var(--white); border: 1px solid rgba(255,255,255,.18); }
+    .go-btn:hover   { transform: translateY(-2px); }
+
+    /* ── HOW IT WORKS ─────────────────────────────────────────────── */
+    #how { background: var(--dark); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem; margin-top: 3rem;
+      counter-reset: step;
+    }
+    .step {
+      position: relative; padding: 1.8rem;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      counter-increment: step;
+    }
+    .step::before {
+      content: counter(step, decimal-leading-zero);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem; line-height: 1;
+      color: rgba(116,172,223,.12);
+      position: absolute; top: 1rem; right: 1.2rem;
+    }
+    .step-icon { font-size: 1.8rem; margin-bottom: .8rem; }
+    .step h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem; letter-spacing: .05em; margin-bottom: .5rem;
+    }
+    .step p { font-size: .88rem; color: rgba(255,255,255,.55); line-height: 1.65; }
+
+    /* ── CTA FINAL ────────────────────────────────────────────────── */
+    #cta {
+      background: linear-gradient(135deg, #0a0a1a 0%, #131340 50%, #0a0a1a 100%);
+      text-align: center;
+      border-top: 1px solid rgba(116,172,223,.12);
+    }
+    .cta-flags { font-size: 2.5rem; margin-bottom: 1.5rem; letter-spacing: .2rem; }
+    #cta h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: .04em;
+      background: linear-gradient(135deg, var(--white) 40%, var(--celeste) 70%, var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 1.2rem;
+    }
+    #cta p { font-size: 1rem; color: rgba(255,255,255,.55); margin-bottom: 2.5rem; }
+
+    .store-badges { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .store-badge {
+      display: inline-flex; align-items: center; gap: .8rem;
+      background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.14);
+      border-radius: 12px; padding: .85rem 1.5rem; text-decoration: none; color: var(--white);
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    .store-badge:hover { background: rgba(255,255,255,.12); border-color: rgba(246,180,14,.4); transform: translateY(-2px); }
+    .store-badge svg { flex-shrink: 0; }
+    .store-badge-text { text-align: left; }
+    .store-badge-text small { display: block; font-size: .65rem; opacity: .55; text-transform: uppercase; letter-spacing: .1em; }
+    .store-badge-text span { display: block; font-weight: 700; font-size: 1rem; }
+
+    /* ── FOOTER ───────────────────────────────────────────────────── */
+    footer {
+      background: var(--black); border-top: 1px solid rgba(255,255,255,.05);
+      padding: 2rem; text-align: center;
+      font-size: .78rem; color: rgba(255,255,255,.25); letter-spacing: .05em;
+    }
+    footer a { color: var(--celeste); text-decoration: none; }
+
+    /* ── DIVIDER ──────────────────────────────────────────────────── */
+    .divider {
+      width: 48px; height: 3px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--celeste), var(--gold));
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────────── */
+    @media (max-width: 760px) {
+      nav { padding: .9rem 1.2rem; }
+      .nav-links { display: none; }
+      .premise-grid { grid-template-columns: 1fr; }
+      .phone-mockup { order: -1; }
+      section { padding: 4rem 1.2rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">Obelisco<span>↑</span></div>
+  <ul class="nav-links">
+    <li><a href="#premise">La historia</a></li>
+    <li><a href="#controls">Controles</a></li>
+    <li><a href="#obstacles">Peligros</a></li>
+    <li><a href="#powerups">Power-ups</a></li>
+    <li><a href="#cta">Descargar</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="stars"></div>
+
+  <!-- Confetti -->
+  <div class="confetti-wrap" id="confetti"></div>
+
+  <!-- Crowd glow -->
+  <div class="crowd-glow"></div>
+
+  <!-- Obelisco SVG -->
+  <div class="obelisco-wrap">
+    <svg viewBox="0 0 340 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <!-- Base plaza -->
+      <rect x="0" y="500" width="340" height="20" fill="rgba(116,172,223,0.08)"/>
+      <!-- Crowd -->
+      <ellipse cx="170" cy="508" rx="160" ry="12" fill="rgba(116,172,223,0.12)"/>
+
+      <!-- Tiny crowd figures (pixel style) -->
+      <g fill="rgba(255,255,255,0.3)" opacity=".5">
+        <rect x="30"  y="492" width="6" height="10" rx="2"/>
+        <rect x="50"  y="489" width="6" height="13" rx="2"/>
+        <rect x="70"  y="493" width="5" height="9"  rx="2"/>
+        <rect x="90"  y="490" width="6" height="12" rx="2"/>
+        <rect x="110" y="492" width="5" height="10" rx="2"/>
+        <rect x="128" y="489" width="6" height="13" rx="2"/>
+        <rect x="200" y="491" width="6" height="11" rx="2"/>
+        <rect x="220" y="488" width="5" height="14" rx="2"/>
+        <rect x="240" y="492" width="6" height="10" rx="2"/>
+        <rect x="258" y="489" width="6" height="13" rx="2"/>
+        <rect x="276" y="491" width="5" height="11" rx="2"/>
+        <rect x="294" y="490" width="6" height="12" rx="2"/>
+      </g>
+      <!-- Flags in the crowd -->
+      <g>
+        <rect x="38" y="480" width="1.5" height="14" fill="rgba(116,172,223,.6)"/>
+        <rect x="39.5" y="480" width="10" height="7" fill="#74ACDF" opacity=".7"/>
+        <rect x="39.5" y="483" width="10" height="2" fill="white" opacity=".5"/>
+        <rect x="260" y="478" width="1.5" height="14" fill="rgba(116,172,223,.6)"/>
+        <rect x="261.5" y="478" width="10" height="7" fill="#74ACDF" opacity=".7"/>
+        <rect x="261.5" y="481" width="10" height="2" fill="white" opacity=".5"/>
+      </g>
+
+      <!-- Obelisco body - tapers from base to top -->
+      <polygon
+        points="130,500 210,500 198,30 142,30"
+        fill="url(#obeliscoGrad)"
+        opacity=".92"
+      />
+
+      <!-- Grid lines / grietas on the obelisco -->
+      <g stroke="rgba(255,255,255,0.07)" stroke-width="1" fill="none">
+        <line x1="144" y1="450" x2="196" y2="450"/>
+        <line x1="146" y1="400" x2="194" y2="400"/>
+        <line x1="147" y1="350" x2="193" y2="350"/>
+        <line x1="149" y1="300" x2="191" y2="300"/>
+        <line x1="151" y1="250" x2="189" y2="250"/>
+        <line x1="153" y1="200" x2="187" y2="200"/>
+        <line x1="155" y1="150" x2="185" y2="150"/>
+        <line x1="157" y1="100" x2="183" y2="100"/>
+        <!-- vertical center -->
+        <line x1="170" y1="500" x2="170" y2="30"/>
+      </g>
+
+      <!-- Windows on the obelisco (little glows) -->
+      <g>
+        <rect x="163" y="460" width="5" height="8" rx="1" fill="rgba(246,180,14,.25)"/>
+        <rect x="163" y="410" width="5" height="8" rx="1" fill="rgba(116,172,223,.2)"/>
+        <rect x="163" y="360" width="5" height="8" rx="1" fill="rgba(246,180,14,.2)"/>
+        <rect x="163" y="310" width="5" height="8" rx="1" fill="rgba(116,172,223,.15)"/>
+        <rect x="163" y="260" width="5" height="8" rx="1" fill="rgba(246,180,14,.18)"/>
+        <rect x="163" y="210" width="5" height="8" rx="1" fill="rgba(116,172,223,.12)"/>
+      </g>
+
+      <!-- Tip / Pyramid top -->
+      <polygon
+        points="142,32 198,32 170,0"
+        fill="url(#tipGrad)"
+        opacity=".9"
+      />
+
+      <!-- Argentina flag at the top -->
+      <g>
+        <!-- Flag pole -->
+        <line x1="170" y1="0" x2="170" y2="-28" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
+        <!-- Flag (cel / blanco / cel) -->
+        <rect x="171" y="-28" width="22" height="5" rx="1" fill="#74ACDF" opacity=".9"/>
+        <rect x="171" y="-23" width="22" height="5" rx="1" fill="white" opacity=".85"/>
+        <rect x="171" y="-18" width="22" height="5" rx="1" fill="#74ACDF" opacity=".9"/>
+        <!-- Sun -->
+        <circle cx="176" cy="-20.5" r="2.5" fill="#F6B40E" opacity=".9"/>
+      </g>
+
+      <!-- Gradients -->
+      <defs>
+        <linearGradient id="obeliscoGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#1a2540"/>
+          <stop offset="35%"  stop-color="#2d3f6a"/>
+          <stop offset="60%"  stop-color="#3a5080"/>
+          <stop offset="100%" stop-color="#1a2540"/>
+        </linearGradient>
+        <linearGradient id="tipGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#4a6890"/>
+          <stop offset="100%" stop-color="#2d3f6a"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Animated climber on the obelisco -->
+      <text
+        x="170" y="380"
+        text-anchor="middle"
+        font-size="20"
+        style="animation: climb-svg 4s ease-in-out infinite alternate;"
+      >🧑‍🦯</text>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="flag">🇦🇷</span>
+      <span>Argentina Campeón · Mobile Game</span>
+      <span class="flag">🏆</span>
+    </div>
+
+    <h1>Obelisco<br>Climber</h1>
+
+    <p class="hero-sub">
+      Argentina salió campeón del mundo otra vez. Las calles estallan. Y vos hiciste una promesa
+      sagrada: subir hasta la punta del Obelisco. Ahora no hay vuelta atrás.
+    </p>
+
+    <div class="cta-group">
+      <a href="#cta" class="btn-primary">⬆ Empezar a subir</a>
+      <a href="#premise" class="btn-secondary">Ver cómo se juega</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Seguir bajando</span>
+    <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+      <path d="M8 1v14M2 9l6 6 6-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ── PREMISE ────────────────────────────────────────────────────────── -->
+<section id="premise">
+  <div class="section-inner">
+    <div class="premise-grid">
+      <div class="premise-text">
+        <span class="section-label">La premisa</span>
+        <div class="divider"></div>
+        <h2 class="section-title">Una promesa<br>es una promesa</h2>
+        <p>
+          En medio de la euforia colectiva en la Plaza de la República, rodeado de banderas,
+          papelitos y millones de personas, te dejaste llevar. Lo dijiste en voz alta.
+          Ahora todo el país te escucha.
+        </p>
+        <div class="promise-quote">
+          "¡Si salimos campeones, me subo hasta la punta del Obelisco!"
+          <cite>— Vos, 5 minutos atrás</cite>
+        </div>
+        <p>
+          El juego arranca cuando tu pie toca la base del monumento. El objetivo: llegar
+          más alto que nadie, plantar la bandera en la cima y que millones te alienten desde abajo.
+          Una carrera vertical absurda, llena de mística mundialista, adrenalina y humor.
+        </p>
+      </div>
+
+      <!-- Phone mockup animado -->
+      <div class="phone-mockup">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-ui-top">
+              <div>
+                <div style="font-size:.55rem;opacity:.5;letter-spacing:.08em">ALTURA</div>
+                <div class="val" id="heightCounter">200m</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:.55rem;opacity:.5;letter-spacing:.08em">MÁX</div>
+                <div class="val" style="color:rgba(246,180,14,.65)">347m</div>
+              </div>
+            </div>
+
+            <!-- Mini obelisco de fondo -->
+            <div class="phone-obelisco">
+              <svg viewBox="0 0 100 300" width="80" height="240">
+                <defs>
+                  <linearGradient id="miniGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1a2540"/>
+                    <stop offset="50%" stop-color="#2d3f6a"/>
+                    <stop offset="100%" stop-color="#1a2540"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="35,300 65,300 60,10 40,10" fill="url(#miniGrad)"/>
+                <polygon points="40,12 60,12 50,0" fill="#2d4060"/>
+                <g stroke="rgba(255,255,255,.06)" stroke-width=".5" fill="none">
+                  <line x1="36" y1="250" x2="64" y2="250"/>
+                  <line x1="37" y1="200" x2="63" y2="200"/>
+                  <line x1="38" y1="150" x2="62" y2="150"/>
+                  <line x1="39" y1="100" x2="61" y2="100"/>
+                  <line x1="40" y1="50"  x2="60" y2="50"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Climber animado -->
+            <div class="phone-climber">🧑</div>
+            <!-- Paloma -->
+            <div class="phone-pigeon">🐦</div>
+            <!-- Drone -->
+            <div class="phone-drone">🚁</div>
+
+            <!-- UI lateral -->
+            <div class="phone-height-badge">
+              <div class="lbl">metros</div>
+              <div class="num" id="liveNum">200</div>
+            </div>
+
+            <!-- Tap hint -->
+            <div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+              font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+              color:rgba(255,255,255,.3);white-space:nowrap">
+              TAP → salta al siguiente agarre
+            </div>
+          </div>
+        </div>
+        <!-- Reflection glow -->
+        <div style="
+          position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);
+          width:160px;height:30px;
+          background:radial-gradient(ellipse,rgba(116,172,223,.25),transparent 70%);
+          pointer-events:none;
+        "></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTROLS ───────────────────────────────────────────────────────── -->
+<section id="controls">
+  <div class="section-inner">
+    <span class="section-label">Sistema de control</span>
+    <div class="divider"></div>
+    <h2 class="section-title">Simple de aprender,<br>difícil de dominar</h2>
+    <p class="section-desc">Un dedo es todo lo que necesitás. Pero el ritmo lo es todo.</p>
+
+    <div class="controls-grid">
+      <div class="control-card">
+        <div class="control-icon tap">👆</div>
+        <h3>Tap único</h3>
+        <p>
+          Un toque en la pantalla y tu personaje salta al siguiente punto de agarre —
+          grietas o barandas metálicas — inmediatamente superior. El timing lo es todo.
+        </p>
+      </div>
+      <div class="control-card">
+        <div class="control-icon swipe">👈</div>
+        <h3>Swipe lateral</h3>
+        <p>
+          Cuando hay dos líneas de ventanas, un deslizamiento rápido izquierda o derecha
+          te cambia de columna para esquivar un obstáculo en la misma línea vertical.
+        </p>
+      </div>
+      <div class="control-card">
+        <div class="control-icon tap" style="background:rgba(200,16,46,.1)">⏱</div>
+        <h3>Barra de firmeza</h3>
+        <p>
+          Si te quedás quieto demasiado tiempo, el cansancio baja tu barra de firmeza.
+          Moverse es obligatorio. El Obelisco no espera a nadie.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── OBSTACLES ──────────────────────────────────────────────────────── -->
+<section id="obstacles">
+  <div class="section-inner">
+    <span class="section-label">Los peligros</span>
+    <div class="divider"></div>
+    <h2 class="section-title">Lo que te quiere<br>tirar abajo</h2>
+    <p class="section-desc">
+      Cuanto más alto subís, más rápido y caótico se pone todo.
+      A 50m hay palomas. A 200m hay drones a toda velocidad.
+    </p>
+
+    <div class="obstacles-grid">
+      <div class="obstacle-card">
+        <span class="obstacle-emoji">🕊️</span>
+        <h3>Las palomas de la ciudad</h3>
+        <p>Vuelan en grupos o diagonalmente. Patrón semi-aleatorio. Al principio son lentas, pero nunca predecibles del todo.</p>
+        <span class="danger-badge">⚠ Baja dificultad inicial</span>
+      </div>
+      <div class="obstacle-card">
+        <span class="obstacle-emoji">🚁</span>
+        <h3>Drones de prensa</h3>
+        <p>Se quedan estáticos unos segundos tapando un agarre y luego se mueven rápido. La luz roja parpadeante avisa su llegada.</p>
+        <span class="danger-badge">⚠⚠ Dificultad media</span>
+      </div>
+      <div class="obstacle-card">
+        <span class="obstacle-emoji">⚡</span>
+        <h3>Cables con chispas</h3>
+        <p>Zonas donde los cables tiran chispas con más frecuencia a mayor altura. No hay agarre en esas secciones: hay que saltarlas.</p>
+        <span class="danger-badge">⚠⚠⚠ Alta dificultad</span>
+      </div>
+    </div>
+
+    <!-- Difficulty ramp visual -->
+    <div style="margin-top:3rem; padding: 1.5rem 2rem; border-radius:16px;
+      background: rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07);">
+      <div style="font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:1rem;">
+        Progresión de dificultad
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:flex-end;height:70px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1">
+          <div style="background:rgba(116,172,223,.3);border-radius:4px;width:100%;height:20px;"></div>
+          <span style="font-size:.65rem;color:var(--text-dim);">0–50m</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1">
+          <div style="background:rgba(116,172,223,.5);border-radius:4px;width:100%;height:35px;"></div>
+          <span style="font-size:.65rem;color:var(--text-dim);">50–100m</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1">
+          <div style="background:rgba(246,180,14,.5);border-radius:4px;width:100%;height:48px;"></div>
+          <span style="font-size:.65rem;color:var(--text-dim);">100–150m</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1">
+          <div style="background:rgba(200,16,46,.5);border-radius:4px;width:100%;height:60px;"></div>
+          <span style="font-size:.65rem;color:var(--text-dim);">150–200m</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1">
+          <div style="background:var(--red);border-radius:4px;width:100%;height:70px;"></div>
+          <span style="font-size:.65rem;color:var(--text-dim);">200m+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── POWERUPS ────────────────────────────────────────────────────────── -->
+<section id="powerups">
+  <div class="section-inner">
+    <span class="section-label">Potenciadores de la Scaloneta</span>
+    <div class="divider"></div>
+    <h2 class="section-title">Los power-ups<br>que necesitás</h2>
+    <p class="section-desc">
+      Aparecen flotando cerca de las ventanas. Agarralos antes de que desaparezcan.
+    </p>
+
+    <div class="powerups-grid">
+      <div class="powerup-card">
+        <span class="powerup-emoji">🍹</span>
+        <h3>El Fernet</h3>
+        <div class="powerup-effect">Escudo • 5 segundos</div>
+        <p>
+          Te da un escudo dorado por 5 segundos. Si te choca una paloma o un dron,
+          el escudo estalla pero seguís vivo. En botella de plástico cortada a la mitad, como manda la tradición.
+        </p>
+      </div>
+      <div class="powerup-card">
+        <span class="powerup-emoji">🍪</span>
+        <h3>Alfajor Fulbito</h3>
+        <div class="powerup-effect">Turbo • +20 metros</div>
+        <p>
+          El hincha se recarga de energía y sube automáticamente 20 metros a toda velocidad,
+          siendo inmune a todo durante el boost.
+        </p>
+      </div>
+      <div class="powerup-card">
+        <span class="powerup-emoji">📯</span>
+        <h3>La Vuvuzela Cósmica</h3>
+        <div class="powerup-effect">Limpieza • Pantalla completa</div>
+        <p>
+          Al agarrarla, el personaje toca la corneta y la onda sonora elimina a <em>todos</em>
+          los enemigos visibles en la pantalla en ese instante. Momento épico garantizado.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GAME OVER SCREEN ───────────────────────────────────────────────── -->
+<section id="gameover">
+  <div class="section-inner">
+    <span class="section-label">Game Over</span>
+    <div class="divider" style="margin:0 auto 1.2rem;"></div>
+    <h2 class="section-title">Cada caída tiene<br>su frase de cancha</h2>
+    <p class="section-desc" style="margin:0 auto">
+      Cuando caés y salís del límite inferior de la pantalla, el juego termina.
+      Pero al menos te vas con dignidad mundialista.
+    </p>
+
+    <div class="gameover-box">
+      <div class="gameover-title">¡GAME OVER!</div>
+      <div class="gameover-height">Llegaste hasta</div>
+      <div class="gameover-num">247<span style="font-size:2rem;color:var(--text-dim)">m</span></div>
+
+      <div class="gameover-phrases">
+        <div class="phrase">"¡Te faltó nafta, campeón!"</div>
+        <div class="phrase">"¡Casi tocamos el cielo!"</div>
+        <div class="phrase">"Dale que va, la próxima llegás."</div>
+      </div>
+
+      <div class="gameover-btns">
+        <a href="#" class="go-btn restart">🔄 Reintentar</a>
+        <a href="#" class="go-btn share">📲 Compartir</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW ────────────────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="section-inner">
+    <span class="section-label">¿Cómo jugar?</span>
+    <div class="divider"></div>
+    <h2 class="section-title">En cuatro pasos<br>estás subiendo</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📲</div>
+        <h3>Descargá el juego</h3>
+        <p>Disponible para iOS y Android. Gratis, sin pagos ocultos, solo vos y el Obelisco.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🧑‍🦯</div>
+        <h3>Elegí tu hincha</h3>
+        <p>Personalizá el aspecto de tu personaje antes de poner el primer pie en la base del monumento.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">👆</div>
+        <h3>Tapeá para subir</h3>
+        <p>Coordinar el ritmo de tus taps es la clave. Cada agarre importa, cada segundo cuenta.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🏆</div>
+        <h3>Batí tu récord</h3>
+        <p>¿Cuántos metros podés llegar? Superá tu máximo y compartí tu puntaje con tus amigos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────── -->
+<section id="cta">
+  <div class="section-inner">
+    <div class="cta-flags">🇦🇷 🏆 🇦🇷</div>
+    <h2>¿Llegás hasta<br>la cima?</h2>
+    <p>Descargalo ahora. La promesa está hecha. No hay excusas.</p>
+
+    <div class="store-badges">
+      <a href="#" class="store-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white" opacity=".9">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        <div class="store-badge-text">
+          <small>Disponible en</small>
+          <span>App Store</span>
+        </div>
+      </a>
+      <a href="#" class="store-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white" opacity=".9">
+          <path d="M3.18 23.76c.3.17.64.21.98.1l12.49-7.17-2.61-2.61L3.18 23.76zm-1.6-20.9C1.22 3.3 1 3.8 1 4.44v15.12c0 .64.22 1.14.58 1.48l.08.07 8.47-8.47v-.2L1.58 2.86zm17.95 9.67l-2.44-1.4-2.93 2.93 2.93 2.93 2.44-1.41c.7-.4.7-1.05 0-1.45zm-14.9 8.37l10.53-6.05-2.61-2.61-7.92 8.66z"/>
+        </svg>
+        <div class="store-badge-text">
+          <small>Disponible en</small>
+          <span>Google Play</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer>
+  <p>© 2025 Obelisco Climber · Hecho con pasión mundialista en Argentina 🇦🇷</p>
+  <p style="margin-top:.4rem">Deployed on <a href="https://vercel.com" target="_blank">Vercel</a></p>
+</footer>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────────────────── -->
+<script>
+  // Generate confetti strips
+  (function () {
+    const wrap = document.getElementById('confetti');
+    const colors = ['#74ACDF','#FFFFFF','#F6B40E','#C8102E','#74ACDF','#FFFFFF'];
+    for (let i = 0; i < 55; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-strip';
+      const left   = Math.random() * 100;
+      const delay  = Math.random() * 6;
+      const dur    = 5 + Math.random() * 8;
+      const height = 10 + Math.random() * 30;
+      const color  = colors[Math.floor(Math.random() * colors.length)];
+      el.style.cssText = `
+        left:${left}%;
+        background:${color};
+        height:${height}px;
+        animation-duration:${dur}s;
+        animation-delay:-${delay}s;
+      `;
+      wrap.appendChild(el);
+    }
+  })();
+
+  // Animate the height counter on the phone
+  (function () {
+    const el = document.getElementById('liveNum');
+    if (!el) return;
+    let val = 200;
+    let dir = 1;
+    setInterval(() => {
+      val += dir * (Math.floor(Math.random() * 5) + 1);
+      if (val > 350) dir = -1;
+      if (val < 180) dir = 1;
+      el.textContent = val;
+    }, 600);
+  })();
+
+  // Intersection observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll(
+    '.control-card, .obstacle-card, .powerup-card, .step, .gameover-box'
+  ).forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
